@@ -28,4 +28,3 @@ jobs:
 
       - name: Build Status
         run: echo "Frontend Docker image built successfully!"
-```
