@@ -3,21 +3,52 @@ name: Frontend CI - Docker Build
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   docker-build:
     name: Build Frontend Docker Image
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout source code
       - name: Checkout Source Code
         uses: actions/checkout@v4
+        with:
+          ref: main
 
+      # 2. Verify repository files
       - name: Verify Build Context
-        run: test -f Dockerfile && test -f .env.production && echo "Required files found"
+        run: |
+          echo "===== REPOSITORY ====="
+          pwd
+          git rev-parse HEAD
 
+          echo "===== CHECK REQUIRED FILES ====="
+
+          for file in Dockerfile .env.production package.json package-lock.json nginx.conf; do
+            if [ -f "$file" ]; then
+              echo "FOUND: $file"
+            else
+              echo "ERROR: MISSING $file"
+              exit 1
+            fi
+          done
+
+          echo "===== ENVIRONMENT CONFIGURATION ====="
+          grep -q '^REACT_APP_API_URL=' .env.production || {
+            echo "ERROR: REACT_APP_API_URL is missing"
+            exit 1
+          }
+
+          echo "All required files verified."
+
+      # 3. Setup Docker Buildx
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # 4. Build Docker image
       - name: Build Frontend Docker Image
         uses: docker/build-push-action@v6
         with:
@@ -26,5 +57,11 @@ jobs:
           push: false
           tags: zen-pharma-frontend:latest
 
+      # 5. Build status
       - name: Build Status
-        run: echo "Frontend Docker image built successfully!"
+        run: |
+          echo "=================================="
+          echo "FRONTEND DOCKER BUILD SUCCESSFUL"
+          echo "Image: zen-pharma-frontend:latest"
+          echo "Registry Push: DISABLED"
+          echo "=================================="
