@@ -1,4 +1,3 @@
-```yaml
 name: Frontend CI - Docker Build
 
 on:
@@ -10,42 +9,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Checkout source code
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      # Step 2: Verify build context
-      - name: Debug Build Context
-        run: |
-          echo "===== WORKING DIRECTORY ====="
-          pwd
+      - name: Verify Build Context
+        run: test -f Dockerfile && test -f .env.production && echo "Required files found"
 
-          echo "===== CHECKED OUT COMMIT ====="
-          git rev-parse HEAD
-
-          echo "===== ROOT DIRECTORY ====="
-          ls -la
-
-          echo "===== ENV FILE CHECK ====="
-          if [ -f .env.production ]; then
-            echo ".env.production EXISTS"
-            wc -c .env.production
-          else
-            echo "ERROR: .env.production IS MISSING"
-            exit 1
-          fi
-
-          echo "===== DOCKERFILE CHECK ====="
-          test -f Dockerfile || {
-            echo "ERROR: Dockerfile is missing"
-            exit 1
-          }
-
-      # Step 3: Setup Docker Buildx
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # Step 4: Build Docker image only
       - name: Build Frontend Docker Image
         uses: docker/build-push-action@v6
         with:
@@ -54,12 +26,6 @@ jobs:
           push: false
           tags: zen-pharma-frontend:latest
 
-      # Step 5: Build success message
       - name: Build Status
-        run: |
-          echo "======================================"
-          echo "Frontend Docker image built successfully!"
-          echo "Image: zen-pharma-frontend:latest"
-          echo "Push: Disabled"
-          echo "======================================" 
+        run: echo "Frontend Docker image built successfully!"
 ```
