@@ -31,7 +31,7 @@ jobs:
       - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::630583674003:role/ZenPharmaGitHubActionsRole
+          role-to-assume: arn:aws:iam::630583674003:role/pharma-dev-github-actions-role
           aws-region: ${{ env.AWS_REGION }}
           role-session-name: GitHubFrontendBuild
 
